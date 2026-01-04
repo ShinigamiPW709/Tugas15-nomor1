@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalkulator Determinan</title>
+  </head>
+  <body>
+    <h1>Kalkulator Determinan Persamaan Kuadrat</h1>
+    <p>Determinan = B x B - 4 x A x C</p>
+
+    <label>Masukkan nilai A: </label>
+    <input type="number" id="nilaiA" step="any" /><br /><br />
+
+    <label>Masukkan nilai B: </label>
+    <input type="number" id="nilaiB" step="any" /><br /><br />
+
+    <label>Masukkan nilai C: </label>
+    <input type="number" id="nilaiC" step="any" /><br /><br />
+
+    <button onclick="hitungDeterminan()">Hitung Determinan</button><br /><br />
+
+    <div id="hasil"></div>
+    <canvas id="grafik" width="600" height="400"></canvas>
+
+    <script>
+      function hitungDeterminan() {
+        let A = parseFloat(document.getElementById("nilaiA").value);
+        let B = parseFloat(document.getElementById("nilaiB").value);
+        let C = parseFloat(document.getElementById("nilaiC").value);
+
+        if (isNaN(A) || isNaN(B) || isNaN(C)) {
+          alert("Silakan masukkan semua nilai!");
+          return;
+        }
+
+        let determinan = B * B - 4 * A * C;
+        let hasilDiv = document.getElementById("hasil");
+
+        hasilDiv.innerHTML = "<h2>Hasil Perhitungan:</h2>";
+        hasilDiv.innerHTML += "<p>A = " + A + "</p>";
+        hasilDiv.innerHTML += "<p>B = " + B + "</p>";
+        hasilDiv.innerHTML += "<p>C = " + C + "</p>";
+        hasilDiv.innerHTML +=
+          "<p>Determinan = " + determinan.toFixed(2) + "</p>";
+
+        if (determinan > 0) {
+          hasilDiv.innerHTML +=
+            "<p><strong>Keterangan: Determinan lebih dari nol, kurva berada di ATAS garis kurva</strong></p>";
+        } else if (determinan === 0) {
+          hasilDiv.innerHTML +=
+            "<p><strong>Keterangan: Determinan sama dengan nol, kurva berada di GARIS kurva</strong></p>";
+        } else {
+          hasilDiv.innerHTML +=
+            "<p><strong>Keterangan: Determinan kurang dari nol, kurva berada di BAWAH garis kurva</strong></p>";
+        }
+
+        gambarGrafik(A, B, C, determinan);
+      }
+
+      function gambarGrafik(A, B, C, determinan) {
+        let canvas = document.getElementById("grafik");
+        let ctx = canvas.getContext("2d");
+
+        // Bersihkan canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Gambar sumbu
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 1;
+
+        // Sumbu X
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height / 2);
+        ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.stroke();
+
+        // Sumbu Y
+        ctx.beginPath();
+        ctx.moveTo(canvas.width / 2, 0);
+        ctx.lineTo(canvas.width / 2, canvas.height);
+        ctx.stroke();
+
+        // Gambar kurva parabola
+        ctx.strokeStyle =
+          determinan > 0 ? "green" : determinan === 0 ? "blue" : "red";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+
+        let skala = 20;
+        let offsetX = canvas.width / 2;
+        let offsetY = canvas.height / 2;
+
+        for (let x = -10; x <= 10; x += 0.1) {
+          let y = A * x * x + B * x + C;
+          let canvasX = offsetX + x * skala;
+          let canvasY = offsetY - y * skala;
+
+          if (x === -10) {
+            ctx.moveTo(canvasX, canvasY);
+          } else {
+            ctx.lineTo(canvasX, canvasY);
+          }
+        }
+
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = "black";
+        ctx.font = "12px Arial";
+        ctx.fillText("y = " + A + "x² + " + B + "x + " + C, 10, 20);
+      }
+    </script>
+  </body>
+</html>
